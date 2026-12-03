@@ -309,7 +309,7 @@ print.summary.onam <- function(x, ...) {
   cat("\nCall:\n")
   print(x$call)
   cat("\nFormula:\n")
-  print(x$formula)
+  print(x$formula, showEnv = FALSE)
   if (attr(x, "conv_met") == "r2") {
     cat(
       "\nR-squared of model prediction with outcome variable: ",

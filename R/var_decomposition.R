@@ -28,9 +28,9 @@
 #' }
 #' @export var_decomp
 var_decomp <- function(object, data = NULL) {
-  if (!require_keras()) {
-    invisible(return(NULL))
-  }
+  # if (!require_keras()) {
+  #   invisible(return(NULL))
+  # }
   if (is.null(data)) {
     effects <- object$feature_effects
   } else {
