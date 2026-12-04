@@ -237,20 +237,14 @@ onam <- function(formula,
     total = time_total,
     setup = time_setup,
     training = time_training,
-    orthogonalization = list(
-      members = time_orthogonalization_members,
-      ensemble = time_orthogonalization_ensemble
-    )
+    orthogonalization = list(members = time_orthogonalization_members, ensemble = time_orthogonalization_ensemble)
   )
-  attr(out, "independent_columns") <- list(
-    members = independent_columns_members,
-    ensemble = independent_columns_ensemble
-  )
+  attr(out, "independent_columns") <- list(members = independent_columns_members, ensemble = independent_columns_ensemble)
   out
 }
 #R-squared (coefficient of determination) of predictions against y
 r_squared <- function(y, predictions) {
-  1 - sum((y - predictions) ^ 2) / sum((y - mean(y)) ^ 2)
+  1 - sum((y - predictions)^2) / sum((y - mean(y))^2)
 }
 #' Get summary of an onam object
 #'
@@ -310,9 +304,17 @@ print.summary.onam <- function(x, ...) {
   print(x$call)
   cat("\nFormula:\n")
   print(x$formula, showEnv = FALSE)
+  resp <- if (!is.null(x$call$model)) {
+    paste0("predictions of ", deparse(x$call$model))
+  } else
+  {
+    deparse(x$formula[[2]])
+  }
   if (attr(x, "conv_met") == "r2") {
     cat(
-      "\nR-squared of model prediction with outcome variable: ",
+      "\nR-squared of model prediction with ",
+      resp,
+      ": ",
       round(x$conv_metric, 4),
       sep = ""
     )
