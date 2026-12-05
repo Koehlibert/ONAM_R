@@ -196,11 +196,7 @@ create_feature_inputs <- function(model_info,
   names(inputs) <- feature_names
   inputs
 }
-#create all submodels, reusing shared per-feature inputs. Terms that reference
-#more than one feature receive a list of the relevant shared input tensors; the
-#deep model constructor combines them while still passing the original input
-#tensor(s) to `keras3::keras_model()`, so that the submodel's own `$input` stays
-#the feedable Input tensor(s).
+#create all submodels, reusing shared per-feature inputs.
 create_models <-
   function(model_info,
            feature_inputs,
@@ -214,10 +210,10 @@ create_models <-
           name_model <- model_info$name_models[[idx_p]][[idx_model]]
           feature_names <- term_feature_names[[idx_p]][[idx_model]]
           term_inputs <- unname(feature_inputs[feature_names])
-          if (length(term_inputs) == 1) {
-            term_inputs <- term_inputs[[1]]
-          }
-          return(list_of_deep_models[[name_model]](term_inputs))
+          combined <- keras3::layer_concatenate(term_inputs)
+          user_model <- list_of_deep_models[[name_model]](combined)
+          term_output <- user_model(combined)
+          return(keras3::keras_model(term_inputs, term_output))
         })
     }
     models
@@ -304,9 +300,7 @@ prepare_data <- function(data_original,
   data_list
 }
 #extract the data needed to call `predict()`/`fit()` on a single term's
-#submodel: a single array when the term uses one feature (matching a
-#single Input tensor), or a named list of arrays (matching a list of
-#shared Input tensors) when the term uses several.
+#submodel.
 get_term_data <- function(data, feature_names) {
   if (length(feature_names) == 1) {
     data[[feature_names]]

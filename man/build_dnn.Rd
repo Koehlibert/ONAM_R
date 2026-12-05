@@ -41,8 +41,8 @@ tibble::tibble(
 specified in \code{layer_df}.}
 }
 \value{
-A function of a single argument \code{inputs} (a keras input
-tensor) that returns a \code{keras3::keras_model()}.
+A function of a single argument \code{inputs} (a keras input tensor)
+that returns a \code{keras3::keras_model()}.
 }
 \description{
 Returns a \emph{function} \code{function(inputs) {...}} that builds a feed-forward

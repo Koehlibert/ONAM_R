@@ -13,7 +13,7 @@ test_that("Saving works", {
   data_train <- cbind(x1, x2, x3, x4, y)
   # Define model
   f1 <- y ~ mod1(x1) + mod1(x2) + mod1(x3) +
-    mod1(x1, x2) + mod1(x1, x2, x3)
+    mod1(x1, x2) + mod1(.)
   mod1 <- build_dnn(c(16,8,1))
   list_of_deep_models <- list(mod1 = mod1)
   # Fit model

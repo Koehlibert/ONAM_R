@@ -19,8 +19,7 @@ test_that("Input checks work", {
   f4 <- y ~ mod1(x1) + mod1(x2) + mod1(x3) +
     mod1(x1, x2)
   mod1 <- function(inputs) {
-    combined <- if (is.list(inputs)) layer_concatenate(inputs) else inputs
-    outputs <- combined %>%
+    outputs <- inputs %>%
       layer_dense(units = 16, activation = "gelu") %>%
       layer_dense(units = 8,
                   activation = "linear",

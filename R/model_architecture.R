@@ -39,8 +39,8 @@
 #' @param default_activation Activation function to be used if not otherwise
 #' specified in `layer_df`.
 #'
-#' @return A function of a single argument `inputs` (a keras input
-#'   tensor) that returns a `keras3::keras_model()`.
+#' @return A function of a single argument `inputs` (a keras input tensor)
+#'   that returns a `keras3::keras_model()`.
 #'
 #' @examplesIf reticulate::py_module_available(tensorflow)
 #' mod_units <- build_dnn(units = c(16, 8, 1))
@@ -128,17 +128,7 @@ build_dnn <- function(units = NULL,
 
   # --- return model constructor -------------------------------------
   function(inputs) {
-    # `inputs` is a list of shared Input tensors for a term that spans
-    # several features (e.g. an interaction); combine them into a single
-    # tensor to build the dense stack on, but keep the original `inputs`
-    # (list or single tensor) for `keras_model()` below, so the submodel's
-    # own `$input` stays the real, shared, feedable Input tensor(s) rather
-    # than the (non-feedable) output of the concatenation.
-    outputs <- if (is.list(inputs)) {
-      keras3::layer_concatenate(inputs)
-    } else {
-      inputs
-    }
+    outputs <- inputs
     for (i in seq_len(n)) {
       args <- list(
         object     = outputs,

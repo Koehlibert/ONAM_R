@@ -1,15 +1,25 @@
-#Get submodel until penultimate layer
+#Get submodel until penultimate layer. A wrapper is fitted around the user
+#defined model, so that the second last layer has to be extracted.
 get_intermediate_model <-
   function(model,
            idx_layer = NULL) {
+    nested <- utils::tail(model$layers, 1)[[1]]
+    combined <- utils::tail(model$layers, 2)[[1]]$output
     if (is.null(idx_layer)) {
-      idx_layer <- length(model$layers) - 1
+      idx_layer <- length(nested$layers) - 1
     }
-    deep_part_in <-
-      keras3::get_layer(model, index = as.integer(idx_layer))
-    keras3::keras_model(model$input,
-                        deep_part_in$output)
+    x <- combined
+    for (i in seq(2, idx_layer)) {
+      x <- nested$layers[[i]](x)
+    }
+    keras3::keras_model(model$input, x)
   }
+#the user's architecture's own final layer, nested one level down (see
+#`get_intermediate_model()`)
+get_final_layer <- function(model) {
+  nested <- utils::tail(model$layers, 1)[[1]]
+  utils::tail(nested$layers, 1)[[1]]
+}
 #Moore-Penrose pseudoinverse of (possibly rank-deficient) m. Returns projection
 #matrix along with its rank and `kept` (indices of columns that QR pivoting
 #selected as basis for that rank
@@ -45,7 +55,7 @@ get_u <- function(model_list,
                   data) {
   data_dictionary <- get_data_dictionary(model_info)
   get_bias_helper <- function(model) {
-    utils::tail(model$layers, 1)[[1]]$use_bias
+    get_final_layer(model)$use_bias
   }
   u_list <-
     lapply(seq_along(model_idx_list),
@@ -87,7 +97,7 @@ get_w_list <- function(model_list,
   w_list_sep <- lapply(seq_along(model_idx_list),
                        function(idx) {
                          weights <- model_list[[model_idx_list[[idx]]]] %>%
-                           keras3::get_layer(index = -1) %>%
+                           get_final_layer() %>%
                            keras3::get_weights()
                          return(unlist(weights))
                        })

@@ -11,10 +11,9 @@ test_that("Orthogonalization works", {
   data_train <- cbind(x1, x2, x3, x4, y)
   # Define model
   f1 <- y ~ mod1(x1) + mod1(x2) + mod1(x3) +
-    mod1(x1, x2) + mod1(x1, x2, x3)
+    mod1(x1, x2) + mod1(.)
   mod1 <- function(inputs) {
-    combined <- if (is.list(inputs)) layer_concatenate(inputs) else inputs
-    outputs <- combined %>%
+    outputs <- inputs %>%
       layer_dense(units = 16, activation = "gelu") %>%
       layer_dense(units = 8,
                   activation = "linear",
@@ -54,8 +53,7 @@ test_that("Seed works", {
   # Define model
   f1 <- y ~ mod1(x1) + mod1(x2) + mod1(.)
   mod1 <- function(inputs) {
-    combined <- if (is.list(inputs)) layer_concatenate(inputs) else inputs
-    outputs <- combined %>%
+    outputs <- inputs %>%
       layer_dense(units = 16, activation = "gelu") %>%
       layer_dense(units = 8,
                   activation = "linear",
